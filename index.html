@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <title>PawCare Veterinary Clinic | OS Scheduler Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="clinic-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">✚</div>
+        <div>
+          <p class="eyebrow">PAWCARE · VETERINARY SYSTEMS LAB</p>
+          <h1>Pet Clinic <span>OS Simulator</span></h1>
+          <p class="header-subtitle">A day at the clinic, powered by operating-system concepts.</p>
+        </div>
+      </div>
+      <div class="header-status"><span class="status-dot"></span> Simulation environment <strong>ONLINE</strong></div>
+    </header>
+
+    <main>
+      <section class="welcome-strip">
+        <div>
+          <p class="eyebrow">CLINIC OPERATIONS DASHBOARD</p>
+          <h2>Good day, Clinic Team <span>🐾</span></h2>
+          <p>Manage patient tasks, coordinate care, and watch the CPU schedule each clinic process.</p>
+        </div>
+        <div class="welcome-icon" aria-hidden="true">🐶 🐱 🐰</div>
+      </section>
+
+      <section class="toolbar panel control-panel" aria-label="Simulation controls">
+        <div class="toolbar-title"><span class="section-icon">⚙</span>
+          <div>
+            <h2>Simulation Controls</h2>
+            <p>Choose a scheduling policy and control the clinic workflow.</p>
+          </div>
+        </div>
+        <div class="toolbar-controls">
+          <label class="field-label">Scheduling algorithm
+            <select id="algorithm">
+              <option value="RR">Round Robin (quantum = 3)</option>
+              <option value="FCFS">First Come, First Served</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button id="start" class="btn btn-primary"><span>▶</span> Start</button>
+            <button id="step" class="btn btn-secondary">Step</button>
+            <button id="pause" class="btn btn-secondary">Ⅱ Pause</button>
+            <button id="reset" class="btn btn-quiet">↻ Reset</button>
+            <button id="toggle" class="btn btn-outline">View: OS</button>
+          </div>
+        </div>
+        <label class="time-machine"><span>⏱ Time Machine</span><input type="range" id="slider" min="0" max="0"
+            value="0"><strong id="time-label">Time 0</strong></label>
+      </section>
+
+      <section class="clinic-overview">
+        <article class="patient-card patient-dog">
+          <div class="patient-avatar">🐶</div>
+          <div><span class="patient-tag">PATIENT · P1</span>
+            <h3>Ara</h3>
+            <p>Dog · General check-up</p>
+          </div><span class="patient-state">Clinic task</span>
+        </article>
+        <article class="patient-card patient-cat">
+          <div class="patient-avatar">🐱</div>
+          <div><span class="patient-tag">PATIENT · P2</span>
+            <h3>Tai Lung</h3>
+            <p>Cat · Ear examination</p>
+          </div><span class="patient-state">Clinic task</span>
+        </article>
+        <article class="patient-card patient-rabbit">
+          <div class="patient-avatar">🐰</div>
+          <div><span class="patient-tag">PATIENT · P3</span>
+            <h3>Grey</h3>
+            <p>Rabbit · Grooming care</p>
+          </div><span class="patient-state">Clinic task</span>
+        </article>
+      </section>
+
+      <section class="panel timeline-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon"><span class="section-icon">▥</span>
+            <div>
+              <h2>CPU Treatment Timeline</h2>
+              <p class="section-description">Each block represents one time unit of CPU service.</p>
+            </div>
+          </div><span id="mode-indicator" class="mode-pill">Kernel Mode</span>
+        </div>
+        <div id="gantt" class="gantt"></div>
+        <div class="explanation-box"><span class="explanation-icon">💡</span>
+          <div><strong>Why this scheduling decision?</strong>
+            <p id="explanation" class="muted">Select a timeline block to see why that process received CPU time.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel operations-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon"><span class="section-icon">✚</span>
+            <div>
+              <h2>Clinic System Calls</h2>
+              <p class="section-description">Perform kernel operations while the simulation is running.</p>
+            </div>
+          </div><span class="subtle-label">KERNEL OPERATIONS</span>
+        </div>
+        <div class="operation-grid">
+          <div class="operation operation-create">
+            <div class="operation-heading"><span class="operation-icon">🩺</span>
+              <div>
+                <h3>Register a Patient Process</h3>
+                <p>Create a new clinic task.</p>
+              </div>
+            </div>
+            <label>Patient / process name <input id="new-name" placeholder="e.g. Milo (Puppy)"
+                value="New patient"></label>
+            <div class="form-pair"><label>Priority <input id="new-priority" type="number" min="1"
+                  value="2"></label><label>CPU burst <input id="new-burst" type="number" min="1" value="4"></label>
+            </div>
+            <label>Parent process <select id="parent-process">
+                <option value="">No parent (independent)</option>
+              </select></label>
+            <button id="create-process" class="btn btn-primary full-button">＋ Create process</button>
+          </div>
+          <div class="operation operation-actions">
+            <div class="operation-heading"><span class="operation-icon">🧑‍⚕️</span>
+              <div>
+                <h3>Care Team & Process Actions</h3>
+                <p>Manage an existing process or its threads.</p>
+              </div>
+            </div>
+            <label>Selected process <select id="process-select"></select></label>
+            <label>Selected thread <select id="thread-select"></select></label>
+            <label>New thread name <input id="thread-name" value="Assistant thread"></label>
+            <label>I/O duration (ticks) <input id="io-duration" type="number" min="1" value="2"></label>
+            <div class="action-buttons"><button id="create-thread" class="btn btn-secondary">＋ Thread</button><button
+                id="join-thread" class="btn btn-secondary">Join thread</button><button id="finish-thread"
+                class="btn btn-secondary">Finish thread</button><button id="request-io"
+                class="btn btn-secondary">Request I/O</button><button id="yield-cpu" class="btn btn-secondary">Yield
+                CPU</button><button id="terminate-process" class="btn btn-danger">Terminate process</button></div>
+            <p class="helper-note">I/O and Yield require the selected process to be Running. Join makes the selected
+              process wait until the chosen thread finishes.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel ready-panel">
+          <div class="section-heading">
+            <div class="heading-with-icon"><span class="section-icon">⌛</span>
+              <div>
+                <h2>Waiting Room</h2>
+                <p class="section-description">Ready queue · processes waiting for CPU time</p>
+              </div>
+            </div>
+          </div>
+          <div id="ready-queue" class="chips"></div>
+        </section>
+        <section class="panel metrics-panel">
+          <div class="section-heading">
+            <div class="heading-with-icon"><span class="section-icon">📈</span>
+              <div>
+                <h2>Clinic Performance</h2>
+                <p class="section-description">Scheduling averages and context switches</p>
+              </div>
+            </div>
+          </div>
+          <div id="metrics"></div>
+        </section>
+      </div>
+
+      <section class="panel pcb-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon"><span class="section-icon">📋</span>
+            <div>
+              <h2>Patient Process Records <span class="os-label">PCB</span></h2>
+              <p class="section-description">Process Control Block · current process details</p>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Patient / Process</th>
+                <th>State</th>
+                <th>Priority</th>
+                <th>Arrival</th>
+                <th>CPU burst</th>
+                <th>Remaining</th>
+                <th>Registers</th>
+                <th>Parent</th>
+                <th>Children</th>
+              </tr>
+            </thead>
+            <tbody id="pcb-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel threads-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon"><span class="section-icon">👥</span>
+            <div>
+              <h2>Care Team Directory <span class="os-label">TCB</span></h2>
+              <p class="section-description">Threads, their states, and shared or private resources.</p>
+            </div>
+          </div>
+        </div>
+        <div id="threads" class="thread-directory"></div>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon"><span class="section-icon">▤</span>
+            <div>
+              <h2>Kernel Activity Log</h2>
+              <p class="section-description">System calls, scheduling decisions, and process events.</p>
+            </div>
+          </div><span class="subtle-label">SYSTEM EVENTS</span>
+        </div>
+        <div id="kernel-log" class="log"></div>
+      </section>
+    </main>
+    <footer><strong>PAWCARE VETERINARY CLINIC</strong><span>Educational mini-OS simulator · Processes • Threads •
+        Scheduling</span></footer>
+  </div>
+
+  <script src="js/Thread.js"></script>
+  <script src="js/Process.js"></script>
+  <script src="js/Scheduler.js"></script>
+  <script src="js/RoundRobinScheduler.js"></script>
+  <script src="js/FCFSScheduler.js"></script>
+  <script src="js/Kernel.js"></script>
+  <script src="js/UI.js"></script>
+  <script src="js/sim.js"></script>
+</body>
+
+</html>
