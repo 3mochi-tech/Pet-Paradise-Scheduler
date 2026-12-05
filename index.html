@@ -93,6 +93,35 @@
           </div><span id="mode-indicator" class="mode-pill">Kernel Mode</span>
         </div>
         <div id="gantt" class="gantt"></div>
+
+        <!-- Scheduling Results Table -->
+        <div id="scheduling-table-wrap" class="scheduling-table-wrap" hidden>
+          <div class="section-heading">
+            <div>
+              <h3>Scheduling Results</h3>
+              <p class="section-description">
+                Arrival, burst, completion, turnaround, and waiting times.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>AT</th>
+                  <th>BT</th>
+                  <th>CT / ET</th>
+                  <th>TAT</th>
+                  <th>WT</th>
+                </tr>
+              </thead>
+              <tbody id="scheduling-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="explanation-box"><span class="explanation-icon">💡</span>
           <div><strong>Why this scheduling decision?</strong>
             <p id="explanation" class="muted">Select a timeline block to see why that process received CPU time.</p>
