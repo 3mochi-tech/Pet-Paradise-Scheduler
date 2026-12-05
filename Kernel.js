@@ -2,18 +2,28 @@ class Kernel {
   constructor(algorithm = "RR") { this.algorithm = algorithm; this.reset(); }
   makeScheduler() {
     if (this.algorithm === "FCFS") return new FCFSScheduler();
-    if (this.algorithm === "Priority") return new PriorityScheduler();
     return new RoundRobinScheduler(3);
   }
   reset() {
-    this.time = 0; this.running = null; this.lastRun = null; this.contextSwitches = 0;
-    this.gantt = []; this.logs = []; this.finished = false; this.mode = "Kernel";
-    this.nextPid = 4; this.nextThread = 1; this.processes = [
-      new Process("P1", "Ara (Dog)", null, 1, 0, [4, 2, 2], ["Weigh pet", "Give vaccine"]),
-      new Process("P2", "Tai Lung (Cat)", null, 2, 1, [3], ["Examine ears"]),
-      new Process("P3", "Grey (Rabbit)", "P1", 1, 2, [2, 1, 1], ["Trim nails", "Check teeth"])
-    ];
-    this.processes[0].children.push("P3");
+  this.time = 0; this.running = null; this.lastRun = null; this.contextSwitches = 0;
+  this.gantt = []; this.logs = []; this.finished = false; this.mode = "Kernel";
+
+  this.nextPid = 4;
+  this.nextThread = 1;
+
+  this.processes = this.algorithm === "FCFS"
+    ? [
+        new Process("P1", "Ara (Dog)", null, 1, 0, [6], ["Weigh pet"]),
+        new Process("P2", "Tai Lung (Cat)", null, 2, 1, [3], ["Examine ears"]),
+        new Process("P3", "Grey (Rabbit)", "P1", 1, 2, [3], ["Grooming care"])
+      ]
+    : [
+        new Process("P1", "Ara (Dog)", null, 1, 0, [4, 2, 2], ["Weigh pet", "Give vaccine"]),
+        new Process("P2", "Tai Lung (Cat)", null, 2, 1, [3], ["Examine ears"]),
+        new Process("P3", "Grey (Rabbit)", "P1", 1, 2, [2, 1, 1], ["Trim nails", "Check teeth"])
+      ];
+
+  this.processes[0].children.push("P3");
     this.scheduler = this.makeScheduler(); this.history = [];
     this.log(`Simulation initialized using ${this.algorithm === "RR" ? "Round Robin (quantum 3)" : this.algorithm}.`);
     this.snapshot();
