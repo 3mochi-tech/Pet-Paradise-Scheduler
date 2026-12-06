@@ -157,6 +157,3 @@ CodeSandbox: https://codesandbox.io/p/sandbox/github/3mochi-tech/Pet-Paradise-Sc
 
 This project aims to provide an interactive and understandable demonstration of fundamental operating system concepts through a veterinary clinic scenario. It allows users to explore how kernels, processes, threads, and CPU scheduling work together in managing system operations.
 
----
-
-**Developed as part of the ITEC 55 – Platform Technologies Project.**
