@@ -8,6 +8,7 @@ Pet Paradise OS Simulator is a web-based mini operating system simulator designe
 
 The system uses a veterinary clinic environment to represent operating system processes and threads through familiar clinic-related activities. It provides an interactive interface where users can observe and control how processes are executed and scheduled.
 
+## Project Highlights
 [![Features](https://img.shields.io/badge/Features-green)](#features) [![Technology Used](https://img.shields.io/badge/Technology_Used-blue)](#technologies-used) [![Prerequisites](https://img.shields.io/badge/Prerequisites-orange)](#prerequisites-and-dependencies) [![Project Structure](https://img.shields.io/badge/Project_Structure-purple)](#project-structure) [![Installation](https://img.shields.io/badge/Installation-red)](#installation-and-setup) [![Deployment](https://img.shields.io/badge/Deployment-yellow)](#deployment-parameters) [![Framework and Version](https://img.shields.io/badge/Framework_and_Version-grey)](#framework-and-version-information) [![Project Purpose](https://img.shields.io/badge/Project_Purpose-brightgreen)](#project-purpose)
 
 ## Features
