@@ -1,10 +1,10 @@
-# Pet Paradise Scheduler
+# Pet Paradise OS Simulator
 
 A Scenario-Driven Mini Operating System Simulator
 
 ## Project Overview
 
-Pet Paradise Scheduler is a web-based mini operating system simulator designed around a veterinary clinic scenario. It demonstrates fundamental operating system concepts, including kernel operations, process management, thread management, and CPU scheduling.
+Pet Paradise OS Simulator is a web-based mini operating system simulator designed around a veterinary clinic scenario. It demonstrates fundamental operating system concepts, including kernel operations, process management, thread management, and CPU scheduling.
 
 The system uses a veterinary clinic environment to represent operating system processes and threads through familiar clinic-related activities. It provides an interactive interface where users can observe and control how processes are executed and scheduled.
 
