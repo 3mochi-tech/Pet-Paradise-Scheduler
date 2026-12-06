@@ -955,3 +955,57 @@ footer span {
 .scheduling-table-wrap tbody tr:hover {
     background: #edf7f2;
 }
+
+.process-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.process-editor-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #dcebe6;
+    border-radius: 12px;
+    background: #f7fbf9;
+}
+
+.process-editor-card>strong {
+    display: block;
+    margin-bottom: 12px;
+    color: #174b43;
+    font: 800 12px Manrope, sans-serif;
+}
+
+.process-editor-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 9px;
+    color: #617a74;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.process-editor-card input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid #d7e5e0;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: 500 12px 'DM Sans', sans-serif;
+}
+
+.process-editor-card input:focus {
+    outline: none;
+    border-color: #61a99b;
+    box-shadow: 0 0 0 3px #0f766e13;
+}
+
+@media(max-width: 650px) {
+    .process-editor-grid {
+        grid-template-columns: 1fr;
+    }
+}
