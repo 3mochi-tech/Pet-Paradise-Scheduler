@@ -5,11 +5,56 @@ class UI {
   bind() {
     this.el("step").addEventListener("click", () => { this.pause(); this.kernel.tick(); this.render(); });
     this.el("start").addEventListener("click", () => this.start()); this.el("pause").addEventListener("click", () => this.pause());
-    this.el("reset").addEventListener("click", () => { this.pause(); this.kernel = new Kernel(this.el("algorithm").value); this.render(); });
-    this.el("algorithm").addEventListener("change", () => { this.pause(); this.kernel = new Kernel(this.el("algorithm").value); this.render(); });
+    this.el("reset").addEventListener("click", () => {
+      this.pause();
+      this.kernel.reset();
+      this.render();
+    });
+    this.el("algorithm").addEventListener("change", () => {
+      this.pause();
+      this.kernel.algorithm = this.el("algorithm").value;
+      this.kernel.reset();
+      this.render();
+    });
     this.el("toggle").addEventListener("click", () => { this.view = this.view === "OS" ? "Story" : "OS"; this.el("toggle").textContent = `View: ${this.view}`; this.render(); });
-    this.el("slider").addEventListener("input", e => { this.pause(); this.kernel.restore(Number(e.target.value)); this.render(false); });
-    this.el("create-process").addEventListener("click", () => { this.kernel.createProcess(this.el("new-name").value || "New patient", this.el("new-priority").value, this.el("new-burst").value, this.el("parent-process").value || null); this.render(); });
+    this.el("apply-process-edits").addEventListener("click", () => {
+      const edits = ["P1", "P2", "P3"].map(pid => ({
+        pid,
+        name: this.el(`edit-${pid}-name`).value.trim(),
+        arrival: Number(this.el(`edit-${pid}-arrival`).value),
+        cpuBurst: Number(this.el(`edit-${pid}-burst`).value)
+      }));
+
+      if (edits.some(p =>
+        !p.name ||
+        !Number.isInteger(p.arrival) ||
+        p.arrival < 0 ||
+        !Number.isInteger(p.cpuBurst) ||
+        p.cpuBurst < 1
+      )) {
+        alert("Enter a name, an Arrival Time of 0 or higher, and a CPU Burst Time of at least 1 for every process.");
+        return;
+      }
+
+      this.pause();
+      this.kernel.updateProcessDefinitions(edits);
+      this.render();
+    });
+    this.el("create-process").addEventListener("click", () => {
+      const name = this.el("new-name").value.trim() || "New patient";
+      const arrival = Number(this.el("new-arrival").value);
+      const burst = Number(this.el("new-burst").value);
+      const parent = this.el("parent-process").value || null;
+
+      if (!Number.isInteger(arrival) || arrival < 0 ||
+        !Number.isInteger(burst) || burst < 1) {
+        alert("Arrival Time must be 0 or higher, and CPU Burst Time must be at least 1.");
+        return;
+      }
+
+      this.kernel.createProcess(name, arrival, burst, parent);
+      this.render();
+    });
     this.el("terminate-process").addEventListener("click", () => { this.kernel.terminateProcess(this.el("process-select").value); this.render(); });
     this.el("create-thread").addEventListener("click", () => { this.kernel.createThread(this.el("process-select").value, this.el("thread-name").value || "Worker thread"); this.render(); });
     this.el("join-thread").addEventListener("click", () => { this.kernel.joinThread(this.el("process-select").value, this.el("thread-select").value); this.render(); });
@@ -45,11 +90,52 @@ class UI {
 
     return groups;
   }
+  renderProcessEditor() {
+    const editableProcesses = this.kernel.processDefinitions.filter(
+      p => ["P1", "P2", "P3"].includes(p.pid)
+    );
+
+    this.el("existing-process-editor").innerHTML =
+      editableProcesses.map(p => `
+      <div class="process-editor-card">
+        <strong>${this.esc(p.pid)}</strong>
+
+        <label>Patient / Process Name
+          <input
+            id="edit-${p.pid}-name"
+            type="text"
+            value="${this.esc(p.name)}"
+          >
+        </label>
+
+        <label>Arrival Time (AT)
+          <input
+            id="edit-${p.pid}-arrival"
+            type="number"
+            min="0"
+            step="1"
+            value="${p.arrival}"
+          >
+        </label>
+
+        <label>CPU Burst Time (BT)
+          <input
+            id="edit-${p.pid}-burst"
+            type="number"
+            min="1"
+            step="1"
+            value="${p.cpuBurst}"
+          >
+        </label>
+      </div>
+    `).join("");
+  }
   render(updateSlider = true) {
     const k = this.kernel, active = k.processes.filter(p => p.state !== "Terminated");
+    this.renderProcessEditor();
     this.el("mode-indicator").textContent = `${k.mode} Mode · ${k.mode === "Kernel" ? "OS managing / system call" : "User process execution"}`;
     this.el("ready-queue").innerHTML = k.scheduler.getNames().map(x => `<span class="chip">${this.esc(x)}</span>`).join("") || '<span class="muted">Empty</span>';
-    this.el("pcb-body").innerHTML = k.processes.map(p => `<tr><td>${this.esc(p.pid)}</td><td>${this.esc(p.name)}</td><td>${this.esc(p.state)}</td><td>${p.priority}</td><td>${p.arrival}</td><td>${p.cpuBurstTotal}</td><td>${p.remaining}</td><td><small>${this.esc(JSON.stringify(p.registers))}</small></td><td>${this.esc(p.parent || "—")}</td><td>${this.esc(p.children.join(", ") || "—")}</td></tr>`).join("");
+    this.el("pcb-body").innerHTML = k.processes.map(p => `<tr><td>${this.esc(p.pid)}</td><td>${this.esc(p.name)}</td><td>${this.esc(p.state)}</td><td>${p.arrival}</td><td>${p.cpuBurstTotal}</td><td>${p.remaining}</td><td><small>${this.esc(JSON.stringify(p.registers))}</small></td><td>${this.esc(p.parent || "—")}</td><td>${this.esc(p.children.join(", ") || "—")}</td></tr>`).join("");
     this.el("threads").innerHTML = k.processes.map(p => `<div class="thread-card"><strong>${this.esc(p.pid)} · ${this.esc(p.name)}</strong>${p.threads.map(t => `<div class="tcb"><b>${this.esc(t.tid)}</b> — ${this.esc(t.name)} · State: ${this.esc(t.state)} · PC: ${t.pc}<br><small>Registers: ${this.esc(JSON.stringify(t.registers))}</small><br><small>Shared: ${this.esc(t.sharedResources.join(", "))}</small><br><small>Private: ${this.esc(t.privateResources.join(", "))}</small></div>`).join("")}</div>`).join("");
     const completed = k.processes.filter(p => p.finishTime !== null);
     const avg = fn => completed.length ? (completed.reduce((sum, p) => sum + fn(p), 0) / completed.length).toFixed(2) : "—";
