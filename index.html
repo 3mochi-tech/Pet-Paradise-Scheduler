@@ -128,7 +128,25 @@
           </div>
         </div>
       </section>
+      <section class="panel process-editor-panel">
+        <div class="section-heading">
+          <div class="heading-with-icon">
+            <span class="section-icon">✎</span>
+            <div>
+              <h2>Edit Existing Processes</h2>
+              <p class="section-description">
+                Change the patient name, arrival time, and CPU burst before running the simulation.
+              </p>
+            </div>
+          </div>
+        </div>
 
+        <div id="existing-process-editor" class="process-editor-grid"></div>
+
+        <button id="apply-process-edits" class="btn btn-primary full-button">
+          Apply Process Changes
+        </button>
+      </section>
       <section class="panel operations-panel">
         <div class="section-heading">
           <div class="heading-with-icon"><span class="section-icon">✚</span>
@@ -146,10 +164,18 @@
                 <p>Create a new clinic task.</p>
               </div>
             </div>
-            <label>Patient / process name <input id="new-name" placeholder="e.g. Milo (Puppy)"
-                value="New patient"></label>
-            <div class="form-pair"><label>Priority <input id="new-priority" type="number" min="1"
-                  value="2"></label><label>CPU burst <input id="new-burst" type="number" min="1" value="4"></label>
+            <label>Patient / process name
+              <input id="new-name" placeholder="e.g. Milo (Puppy)" value="New patient">
+            </label>
+
+            <div class="form-pair">
+              <label>Arrival Time (AT)
+                <input id="new-arrival" type="number" min="0" value="0">
+              </label>
+
+              <label>CPU Burst Time (BT)
+                <input id="new-burst" type="number" min="1" value="4">
+              </label>
             </div>
             <label>Parent process <select id="parent-process">
                 <option value="">No parent (independent)</option>
@@ -219,7 +245,6 @@
                 <th>PID</th>
                 <th>Patient / Process</th>
                 <th>State</th>
-                <th>Priority</th>
                 <th>Arrival</th>
                 <th>CPU burst</th>
                 <th>Remaining</th>
