@@ -1,32 +1,102 @@
 class Kernel {
-  constructor(algorithm = "RR") { this.algorithm = algorithm; this.reset(); }
+  constructor(algorithm = "RR") {
+    this.algorithm = algorithm;
+
+    this.processDefinitions = [
+      {
+        pid: "P1",
+        name: "Ara (Dog)",
+        parent: null,
+        arrival: 0,
+        cpuBurst: 6
+      },
+      {
+        pid: "P2",
+        name: "Tai Lung (Cat)",
+        parent: null,
+        arrival: 1,
+        cpuBurst: 3
+      },
+      {
+        pid: "P3",
+        name: "Grey (Rabbit)",
+        parent: "P1",
+        arrival: 2,
+        cpuBurst: 3
+      }
+    ];
+
+    this.reset();
+  }
   makeScheduler() {
     if (this.algorithm === "FCFS") return new FCFSScheduler();
     return new RoundRobinScheduler(3);
   }
   reset() {
-  this.time = 0; this.running = null; this.lastRun = null; this.contextSwitches = 0;
-  this.gantt = []; this.logs = []; this.finished = false; this.mode = "Kernel";
+    this.time = 0;
+    this.running = null;
+    this.lastRun = null;
+    this.contextSwitches = 0;
 
-  this.nextPid = 4;
-  this.nextThread = 1;
+    this.gantt = [];
+    this.logs = [];
+    this.finished = false;
+    this.mode = "Kernel";
 
-  this.processes = this.algorithm === "FCFS"
-    ? [
-        new Process("P1", "Ara (Dog)", null, 1, 0, [6], ["Weigh pet"]),
-        new Process("P2", "Tai Lung (Cat)", null, 2, 1, [3], ["Examine ears"]),
-        new Process("P3", "Grey (Rabbit)", "P1", 1, 2, [3], ["Grooming care"])
-      ]
-    : [
-        new Process("P1", "Ara (Dog)", null, 1, 0, [4, 2, 2], ["Weigh pet", "Give vaccine"]),
-        new Process("P2", "Tai Lung (Cat)", null, 2, 1, [3], ["Examine ears"]),
-        new Process("P3", "Grey (Rabbit)", "P1", 1, 2, [2, 1, 1], ["Trim nails", "Check teeth"])
-      ];
+    this.nextPid = Math.max(
+      3,
+      ...this.processDefinitions.map(p => Number(p.pid.replace("P", "")) || 0)
+    ) + 1;
 
-  this.processes[0].children.push("P3");
-    this.scheduler = this.makeScheduler(); this.history = [];
-    this.log(`Simulation initialized using ${this.algorithm === "RR" ? "Round Robin (quantum 3)" : this.algorithm}.`);
+    this.nextThread = 1;
+
+    this.processes = this.processDefinitions.map(p =>
+      new Process(
+        p.pid,
+        p.name,
+        p.parent,
+        1,
+        Number(p.arrival),
+        [Number(p.cpuBurst)],
+        ["Main thread"]
+      )
+    );
+
+    this.processes.forEach(p => {
+      if (p.parent) {
+        const parent = this.processes.find(x => x.pid === p.parent);
+
+        if (parent) {
+          parent.children.push(p.pid);
+        }
+      }
+    });
+
+    this.scheduler = this.makeScheduler();
+    this.history = [];
+
+    this.log(
+      `Simulation initialized using ${this.algorithm === "RR" ? "Round Robin (quantum 3)" : this.algorithm
+      }.`
+    );
+
     this.snapshot();
+  }
+  updateProcessDefinitions(edits) {
+    this.processDefinitions = this.processDefinitions.map(current => {
+      const edit = edits.find(p => p.pid === current.pid);
+
+      if (!edit) return current;
+
+      return {
+        ...current,
+        name: edit.name,
+        arrival: Number(edit.arrival),
+        cpuBurst: Number(edit.cpuBurst)
+      };
+    });
+
+    this.reset();
   }
   log(message) { this.logs.push(`[t=${this.time}] ${message}`); }
   syscall(message, operation) {
@@ -35,14 +105,53 @@ class Kernel {
     this.mode = this.running ? "User" : "Kernel"; this.log("Kernel Mode → User Mode: system call completed.");
     this.snapshot(); return result;
   }
-  createProcess(name = "New patient", priority = 2, cpuBurst = 4, parentPid = null) {
+  createProcess(name = "New patient", arrival = 0, cpuBurst = 4, parentPid = null) {
     return this.syscall(`create_process(${name})`, () => {
       const pid = `P${this.nextPid++}`;
-      const p = new Process(pid, name, parentPid, Number(priority), this.time, [Math.max(1, Number(cpuBurst))], ["Main thread"]);
+
+      const safeArrival = Math.max(0, Number(arrival));
+      const safeBurst = Math.max(1, Number(cpuBurst));
+
+      const parent = this.processes.find(
+        p => p.pid === parentPid && p.state !== "Terminated"
+      );
+
+      const p = new Process(
+        pid,
+        name,
+        parent ? parentPid : null,
+        1,
+        safeArrival,
+        [safeBurst],
+        ["Main thread"]
+      );
+
       this.processes.push(p);
-      if (parentPid) { const parent = this.processes.find(x => x.pid === parentPid); if (parent) parent.children.push(pid); else p.parent = null; }
-      p.state = "Ready"; this.scheduler.add(p); this.log(`Process ${pid} created${p.parent ? ` as child of ${p.parent}` : ""} and added to Ready queue.`);
-      this.finished = false; return p;
+
+      this.processDefinitions.push({
+        pid,
+        name,
+        parent: p.parent,
+        arrival: safeArrival,
+        cpuBurst: safeBurst
+      });
+
+      if (parent) {
+        parent.children.push(pid);
+      }
+
+      if (p.arrival <= this.time) {
+        p.state = "Ready";
+        this.scheduler.add(p);
+        this.log(`Process ${pid} created and added to Ready queue.`);
+      } else {
+        p.state = "New";
+        this.log(`Process ${pid} created and will arrive at time ${p.arrival}.`);
+      }
+
+      this.finished = false;
+
+      return p;
     });
   }
   terminateProcess(pid) {
